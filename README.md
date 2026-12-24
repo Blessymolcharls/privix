@@ -2,112 +2,83 @@
 
 # PRIVIX
 
-**Personal Data Exposure Monitoring & Deletion Tracking Prototype**
+### *Understand your digital footprint. Take control of your privacy.*
 
-*Know where your data lives. Demand it back.*
+A full-stack personal data exposure monitoring and deletion-tracking prototype built for the **Solution Challenge**.
 
-[![Solution Challenge](https://img.shields.io/badge/Project-Solution%20Challenge%20Prototype-0F172A?style=flat-square)](https://github.com/Blessymolcharls/privix)
+[![Solution Challenge](https://img.shields.io/badge/Solution_Challenge-Prototype-0F172A?style=flat-square)](https://github.com/Blessymolcharls/privix)
 [![React](https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8-1E1B4B?style=flat-square&logo=vite&logoColor=646CFF)](https://vite.dev/)
-[![Node.js](https://img.shields.io/badge/Node.js-18%2B-052E16?style=flat-square&logo=nodedotjs&logoColor=339933)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-20.19%2B_%7C_22.12%2B-052E16?style=flat-square&logo=nodedotjs&logoColor=339933)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-4.18-18181B?style=flat-square&logo=express&logoColor=FFFFFF)](https://expressjs.com/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-0F172A?style=flat-square&logo=tailwindcss&logoColor=38BDF8)](https://tailwindcss.com/)
-[![HIBP k-Anonymity](https://img.shields.io/badge/HIBP-k--Anonymity%20API-1E293B?style=flat-square)](https://haveibeenpwned.com/API/v3)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-0F172A?style=flat-square&logo=tailwindcss&logoColor=38BDF8)](https://tailwindcss.com/)
+[![HIBP k-Anonymity](https://img.shields.io/badge/HIBP-k--Anonymity_API-1E293B?style=flat-square)](https://haveibeenpwned.com/API/v3)
 
-[Overview](#project-overview) • [Architecture](#system-architecture) • [How It Works](#how-privix-works) • [Setup](#installation-and-setup) • [Limitations](#current-limitations) • [Contributors](#contributors)
+[Overview](#overview) · [Showcase](#interface-showcase) · [Architecture](#system-architecture) · [Quick Start](#quick-start) · [Limitations](#current-limitations) · [Roadmap](#future-roadmap) · [Contributors](#contributors)
 
 </div>
 
 ---
 
-## Project Overview
+![Privix Landing Page](assets/screenshots/landing-page.png)
 
-**Privix** is a full-stack cybersecurity and digital privacy **prototype** developed for the **Solution Challenge**. It demonstrates how individuals can audit their personal data exposure across breach datasets and simulated data broker sources, evaluate exposure severity through confidence-based identity matching, and track data deletion workflows from a centralized console.
-
-> **Prototype Notice:** Privix is an academic and hackathon prototype. Password breach lookups use the live Have I Been Pwned (HIBP) Pwned Passwords k-Anonymity API, while data broker scraping, search discovery, and deletion dispatch are simulated locally using deterministic modules and an in-memory suppression store. Privix does not guarantee complete privacy, regulatory compliance, or real-world data removal from third-party platforms.
-
----
-
-## Problem Statement
-
-Personal Identifiable Information (PII)—including names, email addresses, phone numbers, home addresses, and leaked credentials—is routinely aggregated by data brokers and exposed in public data breaches without meaningful visibility for everyday users.
-
-| Challenge | Impact |
-| :--- | :--- |
-| **Fragmented Exposure** | Personal records are scattered across people-search brokers, paste sites, and historical breach dumps. |
-| **Noisy False Positives** | Name-only searches frequently conflate unrelated individuals with matching names. |
-| **Opaque Removal Workflows** | Tracking which platforms hold your data and following up on opt-out or deletion requests is manual and error-prone. |
+> [!WARNING]
+> **Prototype Safety Notice — Use Synthetic Data Only:** Do **not** enter real passwords, financial details, or sensitive personal information into this prototype. Submitted scan inputs are held in plaintext inside an unauthenticated, in-memory backend store and surfaced in finding detail payloads (only the Have I Been Pwned password lookup hashes values locally via SHA-1 k-Anonymity).
 
 ---
 
-## Proposed Solution
+## Overview
 
-Privix models an end-to-end **Discovery → Verification → Action → Monitoring** pipeline:
+**Privix** is a full-stack cybersecurity and digital privacy **prototype** created by **Blessy Mol Charls** and **Samerath Kumar** for the **Solution Challenge**. It demonstrates an end-to-end **Discovery → Verification → Action → Monitoring** workflow that helps users understand where their Personally Identifiable Information (PII) appears, assess exposure severity through confidence scoring, and track data deletion requests in a centralized console.
 
-1. **Multi-Identifier Ingestion:** Accepts combinations of name, email, phone number, username, and password to establish an identity profile.
-2. **Parallel Scanner Dispatch:** Queries modular scanner units concurrently, combining a live HIBP k-Anonymity password check with deterministic broker and search simulators seeded from HIBP's public breach catalog.
-3. **Confidence-Based Verification:** Scores each candidate record against weighted matching rules and combination bonuses, discarding matches below a `0.65` confidence threshold.
-4. **Risk Scoring & Visualization:** Computes an aggregated `0–99` exposure risk score and surfaces severity breakdowns, exposed data classes, and radar/gauge analytics.
-5. **Deletion Request Tracking:** Enables one-click deletion requests per finding, queuing background state transitions (`active` → `action_pending` → `resolved`) and suppressing resolved records in subsequent simulated scans.
+> [!NOTE]
+> **Prototype Scope:** Password breach verification queries the live **Have I Been Pwned (HIBP) Pwned Passwords k-Anonymity API**, and breach metadata is enriched from HIBP's public breaches catalog. Data broker scraping, search discovery, and deletion dispatch are simulated locally using deterministic modules and an in-memory suppression store; Privix does not guarantee complete privacy, regulatory compliance, or real-world data removal.
 
 ---
 
-## Key Features
+## Problem & Solution
 
-### Implemented in Current Prototype
-
-- **Multi-Field Exposure Scan (`/scan`):** Validates and normalizes `name`, `email`, `phone`, `username`, and `password` inputs, with animated per-module progress tracking and stale-timer cancellation between runs.
-- **Live Password Breach Check (`HaveIBeenPwned`):** Queries the HIBP Pwned Passwords range API (`api.pwnedpasswords.com/range/{prefix}`) using SHA-1 k-Anonymity so only the first 5 hash characters leave the server.
-- **Breach Catalog Enrichment:** Fetches HIBP's public `/api/v3/breaches` dictionary to populate realistic breach titles, descriptions, logos, and exposed data classes during simulations.
-- **Weighted Identity Matcher (`matcher-engine`):** Evaluates direct field weights and multi-field combo bonuses (`name+email`, `email+password`, etc.), assigning `critical`, `high`, `medium`, or `low` risk levels.
-- **Cinematic Breach Reveal Overlay:** Plays a skippable multi-phase reveal (`init → scanning → alert → stats`) summarizing detected breaches, severity bars, and exposed data categories before displaying results.
-- **Interactive Results & Filtering (`/results`):** Supports client-side filtering by risk level and status, expandable finding details, and composite `source::id` deduplication across scans.
-- **Risk Analytics Dashboard (`/dashboard`):** Displays active exposures, high-risk counts, resolved items, total scans, a Recharts risk gauge, and an exposure vector radar chart.
-- **Background Action & Alert Workers (`scheduler`):** Processes pending deletion requests via an in-memory suppression list (`actionJob.js`), generates unread exposure alerts (`alertJob.js`), and supports periodic re-scan checks (`recheckJob.js`).
-
-### Simulated / Prototype Boundaries
-
-- **Data Broker & Web Search Scanners:** `DataBrokerX`, `PeopleFinderY`, and `GoogleSearch` return deterministic synthetic results derived from input MD5 hashes rather than scraping live third-party websites.
-- **Deletion Dispatch:** Requesting deletion updates internal state and suppresses future mock findings locally; it does not generate legal documents or transmit requests to external data brokers.
-- **Settings Console (`/settings`):** Provides UI controls for re-scan intervals, notifications, and encryption toggles stored in local React state only (not yet persisted to the backend).
-
----
-
-## How Privix Works
-
-```text
-User Input (ScanSetup)
-   │  Validates & normalizes PII tokens
-   ▼
-Express API (POST /api/scans)
-   │  Dispatches Promise.all across 4 scanner modules
-   ▼
-Scanner Engine (DataBrokerX, PeopleFinderY, GoogleSearch, HaveIBeenPwned)
-   │  Filters suppressed records; collects raw candidate matches
-   ▼
-Matcher Engine (rules.js + scoring.js)
-   │  Computes confidence (0.0–1.0), filters < 0.65, calculates 0–99 risk score
-   ▼
-In-Memory Store + Alert Job
-   │  Deduplicates by source & user, generates unread alerts
-   ▼
-Frontend Console (BreachReveal → Results & Dashboard)
-      Displays findings, risk charts, and deletion status tracking
-```
-
-### REST API Endpoints
-
-| Method | Endpoint | Description |
+| Challenge | Why It Matters | Privix Prototype Approach |
 | :--- | :--- | :--- |
-| `GET` | `/api/health` | API service health check and uptime |
-| `POST` | `/api/scans` | Execute a full scan across all scanner modules |
-| `GET` | `/api/scans/:scanId` | Retrieve status and finding count for a scan |
-| `GET` | `/api/results/dashboard/:userId` | Fetch aggregated stats, recent findings, and alerts |
-| `GET` | `/api/results/findings/:userId` | Query findings filtered by `status`, `risk`, or `source` |
-| `GET` | `/api/results/stats/:userId` | Retrieve exposure counts grouped by risk and status |
-| `GET` | `/api/results/alerts/:userId` | List generated alerts for a user |
-| `POST` | `/api/results/action` | Queue a deletion request for a specific finding |
-| `POST` | `/api/results/alerts/read` | Mark one or all user alerts as read |
+| **Fragmented PII Exposure** | Names, emails, phone numbers, and leaked credentials appear across brokers, paste sites, and historical breaches. | Dispatches parallel scanner modules across multi-identifier inputs from a single scan workflow. |
+| **False-Positive Noise** | Name-only searches frequently conflate unrelated individuals with identical names. | Applies weighted field matching, combination bonuses, and a `0.65` confidence threshold before surfacing findings. |
+| **Opaque Removal Tracking** | Tracking where data is exposed and following up on opt-out requests is manual and error-prone. | Models a tracked `active → action_pending → resolved` lifecycle backed by a background worker and suppression list. |
+
+---
+
+## Core Capabilities
+
+### Implemented Functionality
+
+- **Multi-Field Exposure Scan (`/scan`):** Validates and normalizes `name`, `email`, `phone`, `username`, and `password` inputs with clean timer cancellation and state resets between runs.
+- **Live Password Breach Check (`HaveIBeenPwned`):** Queries `api.pwnedpasswords.com/range/{prefix}` using SHA-1 k-Anonymity so only the first 5 hash characters are transmitted.
+- **Breach Catalog Enrichment:** Pulls HIBP's public `/api/v3/breaches` catalog into memory to seed realistic breach titles, logos, descriptions, and exposed data classes.
+- **Weighted Identity Matcher (`matcher-engine`):** Scores candidate matches using per-field weights (`email: 0.95`, `password: 0.95`, `phone: 0.90`, `username: 0.75`, `name: 0.40`, etc.) plus multi-field combo bonuses, computing a `0–99` global risk score.
+- **Breach Reveal Overlay:** Displays a skippable multi-phase alert sequence (`init → scanning → alert → stats`) summarizing detected breaches, severity bars, and exposed data categories.
+- **Filterable Results & Analytics Dashboard (`/results`, `/dashboard`):** Provides risk/status filtering, `source::id` deduplication, expandable finding metadata, Recharts gauge/radar visualizations, and unread exposure alerts.
+- **Background Workers (`scheduler`):** Processes queued deletion actions every 15 seconds via an in-memory suppression list (`actionJob.js`), generates exposure alerts (`alertJob.js`), and supports periodic re-checks (`recheckJob.js`).
+
+### Simulated Modules
+
+- **Broker & Search Simulators:** `DataBrokerX`, `PeopleFinderY`, and `GoogleSearch` produce deterministic MD5-seeded synthetic records (including an intentional false positive in `PeopleFinderY` to verify matcher filtering) rather than scraping live websites.
+- **Local Deletion Simulation:** Requesting deletion transitions internal status and adds the record to the local suppression list; it does not generate legal notices or submit external requests.
+- **Settings View (`/settings`):** Renders UI controls for re-scan intervals, alerts, and encryption stored in local React state only.
+
+---
+
+## Interface Showcase
+
+All screenshots below were captured from a local run using purely synthetic test inputs (`Alex Rivera` / `alex.rivera@example.test`).
+
+| Scan Setup (`/scan`) | Breach Reveal Overlay |
+| :---: | :---: |
+| ![Privix Scan Setup](assets/screenshots/scan-interface.png) | ![Privix Breach Reveal Overlay](assets/screenshots/breach-reveal.jpg) |
+| *Multi-field PII intake form with live validation* | *Skippable severity & data-class reveal sequence* |
+
+| Exposure Results (`/results`) | Risk Dashboard (`/dashboard`) |
+| :---: | :---: |
+| ![Privix Results Page](assets/screenshots/results-page.png) | ![Privix Exposure Dashboard](assets/screenshots/dashboard.png) |
+| *Confidence-scored findings with risk/status filters* | *Recharts risk gauge, radar chart, and alert summary* |
 
 ---
 
@@ -163,33 +134,47 @@ flowchart TB
     RJ --> MEM
 ```
 
----
+### Technology Stack
 
-## Technology Stack
-
-Verified directly against `package.json`, `backend/package.json`, and `frontend/package.json`:
-
-| Layer | Technologies |
+| Layer | Verified Dependencies |
 | :--- | :--- |
 | **Frontend** | React 19 (`^19.2.5`), React Router DOM 7 (`^7.14.0`), Vite 8 (`^8.0.4`), Tailwind CSS 4 (`^4.2.2`), Recharts 3 (`^3.8.1`), Lucide React (`^1.8.0`) |
-| **Backend** | Node.js, Express (`^4.18.2`), CORS (`^2.8.5`), Node `crypto` & native `fetch` |
-| **Scanner & Matcher** | Modular Node.js scanner orchestrator, Have I Been Pwned k-Anonymity & public breaches APIs, rule-based confidence scoring |
-| **Storage & Jobs** | In-memory JavaScript data store (`database/store.js`), `setInterval`-based background jobs (`scheduler/jobs/`) |
+| **Backend** | Node.js, Express (`^4.18.2`), CORS (`^2.8.5`), Node `crypto`, native `fetch` |
+| **Engines & Workers** | Modular Node.js scanner orchestrator, rule-based matcher engine, `setInterval` background jobs |
+| **Data Store** | Ephemeral in-memory JavaScript store (`database/store.js`) & suppression list (`scanner-engine/suppressionList.js`) |
 | **Dev Tooling** | `concurrently` (`^8.2.2`), PostCSS (`^8.5.9`), Autoprefixer (`^10.4.27`) |
 
----
+<details>
+<summary><strong>REST API Endpoints</strong> — Click to expand backend API reference</summary>
 
-## Project Structure
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Service health check and uptime |
+| `POST` | `/api/scans` | Validate tokens, execute all 4 scanner modules, score findings, and return scan payload |
+| `GET` | `/api/scans/:scanId` | Retrieve status and finding count for a specific scan |
+| `GET` | `/api/results/dashboard/:userId` | Fetch aggregated stats, recent findings, actions, and unread alerts |
+| `GET` | `/api/results/findings/:userId` | Query findings filtered by `status`, `risk`, or `source` |
+| `GET` | `/api/results/stats/:userId` | Retrieve exposure counts grouped by risk level and resolution status |
+| `GET` | `/api/results/alerts/:userId` | List generated exposure alerts for a user |
+| `POST` | `/api/results/action` | Queue a deletion request (`deletion_request`) for a finding |
+| `POST` | `/api/results/alerts/read` | Mark a single alert or all user alerts as read |
+
+</details>
+
+<details>
+<summary><strong>Repository Structure</strong> — Click to expand directory layout</summary>
 
 ```text
 privix/
+├── assets/
+│   └── screenshots/                       # Prototype UI screenshots for documentation
 ├── backend/
 │   ├── package.json
 │   └── src/
-│       ├── server.js                      # Express app entry point (port 3001)
+│       ├── server.js                      # Express entry point (port 3001)
 │       ├── controllers/
-│       │   ├── scanController.js          # POST /api/scans, GET /api/scans/:scanId
-│       │   └── resultController.js        # Dashboard, findings, actions, alerts handlers
+│       │   ├── scanController.js          # Scan endpoints
+│       │   └── resultController.js        # Dashboard, findings, actions, alerts endpoints
 │       ├── routes/
 │       │   ├── scanRoutes.js
 │       │   └── resultRoutes.js
@@ -200,23 +185,23 @@ privix/
 │   └── store.js                           # In-memory store (users, tokens, scans, findings, actions)
 ├── matcher-engine/
 │   ├── rules.js                           # Field weights, combo bonuses, confidence thresholds
-│   ├── scoring.js                         # Match scoring & global 0–99 risk calculation
+│   ├── scoring.js                         # Match scoring & global 0–99 risk score calculation
 │   └── validator.js                       # Token validation & normalization
 ├── scanner-engine/
 │   ├── index.js                           # Parallel scanner orchestrator
 │   ├── suppressionList.js                 # In-memory suppression list for resolved findings
 │   ├── brokers/
-│   │   ├── brokerA.js                     # DataBrokerX simulator
-│   │   └── brokerB.js                     # PeopleFinderY simulator + false-positive test case
+│   │   ├── brokerA.js                     # DataBrokerX deterministic simulator
+│   │   └── brokerB.js                     # PeopleFinderY deterministic simulator
 │   ├── search/
 │   │   ├── googleSearch.js                # Public web/paste/code leak simulator
 │   │   └── hibp.js                        # Live HIBP k-Anonymity password check & breach catalog
 │   └── utils/
-│       └── mockGenerator.js               # Deterministic MD5-seeded data & HIBP mapper
+│       └── mockGenerator.js               # MD5-seeded synthetic data & HIBP mapper
 ├── scheduler/
 │   └── jobs/
 │       ├── actionJob.js                   # Polls pending deletion actions (15s interval)
-│       ├── alertJob.js                    # Generates and tracks in-memory exposure alerts
+│       ├── alertJob.js                    # Generates and tracks in-memory alerts
 │       └── recheckJob.js                  # Periodic user re-scan job
 ├── frontend/
 │   ├── package.json
@@ -230,39 +215,19 @@ privix/
 └── package.json                           # Root scripts (concurrently dev runner)
 ```
 
----
-
-## Screenshots and Demonstration
-
-> No rendered application screenshots are currently committed to this repository. Once running locally, the interface can be explored across five routes:
-
-| Route | View | Purpose |
-| :--- | :--- | :--- |
-| `/` | **Landing Console** | Matrix canvas background, terminal typing preview, live activity feed, and pipeline overview |
-| `/scan` | **New Scan** | Multi-field PII intake form, module progress bars, and `BreachReveal` full-screen overlay |
-| `/results` | **Scan Results** | Filterable exposure cards with confidence percentages, risk badges, and deletion triggers |
-| `/dashboard` | **Exposure Dashboard** | Recharts risk gauge, radar exposure chart, metric cards, and unread alert banner |
-| `/settings` | **Settings** | UI prototype for re-scan interval, notification, and security preferences |
-
-### Quick Walkthrough
-
-1. Start the application and open `http://localhost:5173`.
-2. Click **Launch Console** or **Get Started**, then navigate to **New Scan** (`/scan`).
-3. Enter a name and email (e.g., `John Doe` / `test@example.com`), plus an optional password to test live HIBP k-Anonymity checking, then click **Start Scan**.
-4. View the `BreachReveal` overlay (click anywhere to skip) and inspect the scored cards on **Results** (`/results`).
-5. Click **Request Deletion** on any active finding and observe its transition from `Pending` to `Resolved` as `actionJob.js` processes the queue.
+</details>
 
 ---
 
-## Installation and Setup
+## Quick Start
 
 ### Prerequisites
 
-- **Node.js v18+** (required for native `fetch` in `scanner-engine/search/hibp.js`)
+- **Node.js `v20.19+` or `v22.12+`** (required by Vite 8 in `frontend/node_modules/vite/package.json`)
 - **npm** (bundled with Node.js)
 - **Git**
 
-### Local Development Setup
+### Installation & Local Run
 
 ```bash
 # 1. Clone the repository
@@ -272,42 +237,40 @@ cd privix
 # 2. Install root, backend, and frontend dependencies
 npm run install:all
 
-# 3. Start both backend and frontend concurrently
+# 3. Start backend and frontend concurrently
 npm run dev
 ```
 
-Once started:
 - **Frontend UI:** `http://localhost:5173`
-- **Backend API:** `http://localhost:3001` (health check: `GET http://localhost:3001/api/health`)
+- **Backend API:** `http://localhost:3001` (`GET /api/health`)
 
-> **Development Note:** Running with `NODE_ENV=development` on the backend enables the 5-minute recheck interval in `scheduler/jobs/recheckJob.js`. Without `NODE_ENV=development`, the default 30-day interval (`2592000000` ms) exceeds Node.js's 32-bit signed `setInterval` limit and causes the recheck loop to fire every `1` ms.
-
----
-
-## Solution Challenge Participation
-
-Privix was created by **Blessymol Charls** and **Samerath Kumar** as a **Solution Challenge** prototype addressing personal data exposure and digital privacy management. The project focuses on translating complex data-exposure concepts—identity matching, confidence scoring, breach verification, and opt-out tracking—into an accessible web interface.
+> [!NOTE]
+> Set `NODE_ENV=development` when running the backend so `scheduler/jobs/recheckJob.js` uses its 5-minute interval; without it, the default 30-day interval (`2592000000` ms) overflows Node's 32-bit timer limit.
 
 ---
 
-## Sustainable Development Goal Alignment
+## Solution Challenge & SDG Alignment
 
-Privix aligns with **UN Sustainable Development Goal 16: Peace, Justice, and Strong Institutions**:
-
-- **Target 16.10 (Public Access to Information & Protection of Fundamental Freedoms):** Aims to increase transparency around where personal data appears and lower technical barriers for individuals monitoring their digital footprint.
-- **Accountability & Digital Rights Awareness:** Demonstrates structured workflows that help users understand exposure severity and organize data removal requests, while recognizing that legal enforcement depends on external regulatory mechanisms.
+Privix was developed for the **Solution Challenge** and aligns with **UN Sustainable Development Goal 16 (Peace, Justice, and Strong Institutions — Target 16.10)**. By turning opaque data-broker exposure concepts into a structured scan, scoring, and request-tracking workflow, the prototype aims to improve transparency around personal digital footprints and lower technical barriers to exercising data removal rights.
 
 ---
 
 ## Current Limitations
 
-- **Ephemeral In-Memory Storage:** All users, tokens, scans, findings, alerts, and suppression records reside in memory (`database/store.js`, `alertJob.js`, `suppressionList.js`) and reset when the backend restarts.
-- **Simulated Broker & Search Modules:** `DataBrokerX`, `PeopleFinderY`, and `GoogleSearch` produce deterministic mock findings rather than querying live third-party data brokers or search engines.
-- **No Real External Deletion Dispatch:** Clicking **Request Deletion** updates internal status and adds an entry to the local suppression list; it does not send emails, web forms, or GDPR/CCPA notices to real organizations.
-- **Plaintext Input Handling in Prototype Memory:** Submitted `tokens` (including `password` values) are held in plaintext inside the in-memory store and returned in finding `rawData` payloads; only the HIBP password lookup hashes via SHA-1 k-Anonymity.
-- **No Authentication or Authorization:** Backend routes are open without user login, session tokens, or rate limiting, and `frontend/src/services/api.js` hardcodes `http://localhost:3001/api`.
-- **Scheduler Timer Overflow:** `recheckJob.js` defaults to `2592000000` ms when `NODE_ENV !== 'development'`, triggering a Node.js `TimeoutOverflowWarning` and running continuously at `1` ms.
-- **Unwired Settings UI:** Toggles in `Settings.jsx` are local component state and do not persist to or control backend behavior.
+- **Ephemeral In-Memory Storage:** Users, tokens, scans, findings, alerts, and suppression records reside in memory and reset on server restart.
+- **Simulated Data Brokers & Deletion Dispatch:** `DataBrokerX`, `PeopleFinderY`, and `GoogleSearch` return deterministic mock records; deletion requests update local state only without generating legal notices or contacting real platforms.
+- **No Authentication or Secret Redaction:** API routes are open (`cors()` enabled) with no login, authorization checks, or rate limiting; `frontend/src/services/api.js` hardcodes `http://localhost:3001/api`; and `Settings.jsx` toggles are not persisted.
+- **Scheduler Timer Overflow:** `recheckJob.js` defaults to `2592000000` ms when `NODE_ENV !== 'development'`, triggering Node's `TimeoutOverflowWarning` and firing at `1` ms intervals.
+- **Frontend Progress & Copy Gaps:** `ScanSetup.jsx` animates 3 module labels while the backend runs 4 modules (`HaveIBeenPwned` is omitted from the progress list), and `ExposureCard.jsx` renders HIBP descriptions via `dangerouslySetInnerHTML`.
+
+---
+
+## Future Roadmap
+
+- **Phase 1 — Security & Persistence:** Replace the in-memory store with encrypted persistent storage (PostgreSQL), add user authentication/authorization, redact/hash password inputs immediately, and sanitize rendered HTML.
+- **Phase 2 — Live Integrations:** Connect authenticated HIBP email breach endpoints, authorized people-search APIs, and configurable API base URLs via environment variables.
+- **Phase 3 — Verifiable Opt-Out Workflows:** Generate jurisdiction-specific GDPR, CCPA, and DPDP deletion requests with outbound delivery and compliance deadline tracking.
+- **Phase 4 — Reliability & Testing:** Replace raw `setInterval` loops with safe cron/queue workers and add automated unit and integration tests for `matcher-engine`, `scanner-engine`, and API routes.
 
 ---
 
@@ -315,11 +278,11 @@ Privix aligns with **UN Sustainable Development Goal 16: Peace, Justice, and Str
 
 Developed equally by:
 
-- **Blessymol Charls** — [GitHub](https://github.com/Blessymolcharls)
+- **Blessy Mol Charls** — [GitHub](https://github.com/Blessymolcharls)
 - **Samerath Kumar** — [GitHub](https://github.com/estatic-coder)
 
 ---
 
 ## License
 
-This project is an open prototype developed for academic and Solution Challenge demonstration purposes. No formal open-source license file is currently included in the repository; please contact the contributors for licensing inquiries.
+This project is an academic and Solution Challenge prototype. No formal open-source license file is currently present in the repository; please contact the contributors for licensing inquiries.
