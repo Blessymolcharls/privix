@@ -311,38 +311,12 @@ Privix aligns with **UN Sustainable Development Goal 16: Peace, Justice, and Str
 
 ---
 
-## Future Scope
-
-- **Persistent Encrypted Storage:** Replace the in-memory store with a database (e.g., PostgreSQL or MongoDB) and encrypt sensitive PII at rest.
-- **Authenticated User Accounts:** Add authentication, per-user authorization on `/api/results/*`, and hashed/redacted handling of password inputs.
-- **Live Broker & Search Connectors:** Integrate authorized people-search APIs, search providers, and authenticated HIBP email breach endpoints.
-- **Jurisdiction-Aware Legal Dispatch:** Implement verifiable GDPR, CCPA, and DPDP deletion request generation with email/webhook delivery and response tracking.
-- **Reliable Job Scheduling:** Replace raw `setInterval` timers with a cron or queue worker that handles multi-day intervals safely.
-- **Automated Test Suite & CI:** Add unit and integration tests for `matcher-engine`, `scanner-engine`, and REST endpoints.
-
----
-
 ## Contributors
 
 Developed equally by:
 
 - **Blessymol Charls** — [GitHub](https://github.com/Blessymolcharls)
 - **Samerath Kumar** — [GitHub](https://github.com/estatic-coder)
-
----
-
-## Changelog
-
-### v2.1 — Scan System Hardening *(April 2026)*
-- Extracted `DEFAULT_MODULES` and added `cancelActiveTimers()` in `ScanSetup.jsx` to clear lingering timers between scans.
-- Held scan payloads in `pendingScanDataRef` until the `BreachReveal` animation completes before updating `App.jsx` state.
-- Upgraded finding deduplication key to `${f.source}::${f.id}` and enforced `hasScanned` gating on `/results` and `/dashboard`.
-
-### v2.0 — UI & Visualization Overhaul *(April 2026)*
-- Added the `BreachReveal` overlay, `Landing.jsx` matrix/terminal showcase, `RiskChart.jsx` (`RiskGauge` & `DashboardRiskChart`), `FilterPanel.jsx`, and React Router navigation.
-
-### v1.0 — Initial Prototype *(April 2026)*
-- Built the Express API, modular `scanner-engine`, `matcher-engine` confidence scorer, in-memory store, and background scheduler jobs.
 
 ---
 
